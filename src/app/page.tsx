@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Building2, Ticket, Shield, Map, Pizza, Zap } from 'lucide-react';
 
+// Fixed: Building2 replaces Stadium icon (d108e98 had Stadium which doesn't exist in lucide-react)
+
 export default function WelcomePage() {
   return (
     <div className="relative flex flex-col items-center justify-center min-h-screen w-full overflow-hidden p-4 sm:p-6 md:p-8" style={{ background: 'var(--surface-0)' }}>
