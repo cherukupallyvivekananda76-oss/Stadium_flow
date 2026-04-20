@@ -48,6 +48,8 @@ export interface StandSection {
   capacity: number;
   /** Center point for label rendering */
   labelCoords: Coordinates;
+  /** Mid-angle (degrees, 0=North, clockwise) — used by route engine */
+  midAngle: number;
 }
 
 export interface StadiumMapData {

@@ -13,20 +13,33 @@ import {
 interface RightInfoPanelProps {
   selectedPOI: POI | null;
   onClose: () => void;
+  /** Called when user wants directions to their assigned stand (from a gate) */
+  onRouteToMyStand?: () => void;
+  /** Called when user wants nearest washroom (from a stand) */
+  onNearestWashroom?: () => void;
+  /** Called when user wants nearest food stall (from a stand) */
+  onNearestFood?: () => void;
+  /** Called when user wants nearest exit (from a stand or food/wc) */
+  onNearestExit?: () => void;
 }
 
-export default function RightInfoPanel({ selectedPOI, onClose }: RightInfoPanelProps) {
+export default function RightInfoPanel({
+  selectedPOI,
+  onClose,
+  onRouteToMyStand,
+  onNearestWashroom,
+  onNearestFood,
+  onNearestExit,
+}: RightInfoPanelProps) {
   if (!selectedPOI) {
     return (
       <aside className="right-panel">
         <div className="right-panel-empty">
           <div className="empty-icon">
             <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Stadium bowl outline */}
               <ellipse cx="32" cy="32" rx="28" ry="22" stroke="#cbd5e1" strokeWidth="2" />
               <ellipse cx="32" cy="32" rx="18" ry="13" stroke="#e2e8f0" strokeWidth="1.5" />
               <ellipse cx="32" cy="32" rx="8" ry="5" fill="#f1f5f9" stroke="#e2e8f0" strokeWidth="1" />
-              {/* Pin */}
               <circle cx="32" cy="18" r="4" fill="#e2e8f0" />
               <line x1="32" y1="22" x2="32" y2="28" stroke="#e2e8f0" strokeWidth="2" strokeLinecap="round" />
             </svg>
@@ -51,9 +64,14 @@ export default function RightInfoPanel({ selectedPOI, onClose }: RightInfoPanelP
   const icon = categoryIcon(selectedPOI.category);
   const catLabel = categoryLabel(selectedPOI.category);
 
+  // Decide which action buttons are relevant
+  const isGate = selectedPOI.category === 'gate';
+  const isStand = selectedPOI.category === 'stand';
+  const isAmenity = ['food', 'washroom', 'exit', 'helpdesk'].includes(selectedPOI.category);
+
   return (
     <aside className="right-panel right-panel--selected">
-      {/* Header bar */}
+      {/* ── Header ── */}
       <div className="panel-header" style={{ borderLeftColor: color }}>
         <div className="panel-header-icon" style={{ backgroundColor: color + '18', color }}>
           <span style={{ fontSize: '1.4rem' }}>{icon}</span>
@@ -72,47 +90,39 @@ export default function RightInfoPanel({ selectedPOI, onClose }: RightInfoPanelP
         </button>
       </div>
 
-      {/* Description */}
+      {/* ── Description ── */}
       {selectedPOI.description && (
         <div className="panel-section">
           <p className="panel-description">{selectedPOI.description}</p>
         </div>
       )}
 
-      {/* Metadata chips */}
+      {/* ── Metadata chips ── */}
       <div className="panel-section">
         <div className="panel-chips">
-          {/* Congestion */}
           {selectedPOI.congestion && (
             <span className={`chip ${congestionColor(selectedPOI.congestion)}`}>
               {selectedPOI.congestion === 'high' ? '🔴' : selectedPOI.congestion === 'medium' ? '🟡' : '🟢'}{' '}
               {congestionLabel(selectedPOI.congestion)}
             </span>
           )}
-          {/* Level */}
           {selectedPOI.level !== undefined && (
             <span className="chip chip--neutral">
               Floor {selectedPOI.level === 0 ? 'G' : selectedPOI.level}
             </span>
           )}
-          {/* Washroom type */}
           {selectedPOI.washroomType && (
             <span className="chip chip--cyan">
-              {selectedPOI.washroomType === 'neutral'
-                ? '🚻 All-gender'
-                : selectedPOI.washroomType === 'male'
-                ? '🚹 Male'
-                : '🚺 Female'}
+              {selectedPOI.washroomType === 'neutral' ? '🚻 All-gender' : selectedPOI.washroomType === 'male' ? '🚹 Male' : '🚺 Female'}
             </span>
           )}
-          {/* Cuisine */}
           {selectedPOI.cuisineType && (
             <span className="chip chip--green">{selectedPOI.cuisineType}</span>
           )}
         </div>
       </div>
 
-      {/* Leads to stands (for gates) */}
+      {/* ── Connectivity info ── */}
       {selectedPOI.leadsToStands && selectedPOI.leadsToStands.length > 0 && (
         <div className="panel-section">
           <p className="panel-section-title">Leads to Stands</p>
@@ -125,8 +135,6 @@ export default function RightInfoPanel({ selectedPOI, onClose }: RightInfoPanelP
           </div>
         </div>
       )}
-
-      {/* Served by gates (for stands) */}
       {selectedPOI.servedByGates && selectedPOI.servedByGates.length > 0 && (
         <div className="panel-section">
           <p className="panel-section-title">Enter via Gates</p>
@@ -140,25 +148,73 @@ export default function RightInfoPanel({ selectedPOI, onClose }: RightInfoPanelP
         </div>
       )}
 
-      {/* Quick actions */}
+      {/* ── Quick actions ── */}
       <div className="panel-section panel-actions">
         <p className="panel-section-title">Quick Actions</p>
-        <button id="btn-get-directions" className="action-btn action-btn--primary" disabled>
-          <svg viewBox="0 0 20 20" fill="none" width="16" height="16">
-            <path d="M10 2L18 10L10 18L2 10L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-            <path d="M10 6V10L13 12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          </svg>
-          Get Directions
-          <span className="btn-phase-badge">Phase 2</span>
-        </button>
-        <button id="btn-nearest-wc" className="action-btn action-btn--secondary" disabled>
-          🚻 Nearest Washroom
-          <span className="btn-phase-badge">Phase 2</span>
-        </button>
-        <button id="btn-nearest-food" className="action-btn action-btn--secondary" disabled>
-          🍽️ Nearest Food Stall
-          <span className="btn-phase-badge">Phase 2</span>
-        </button>
+
+        {/* Gate → get directions to assigned stand */}
+        {isGate && (
+          <button
+            id="btn-get-directions"
+            className="action-btn action-btn--primary action-btn--active"
+            onClick={onRouteToMyStand}
+          >
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15">
+              <path d="M10 2L18 10L10 18L2 10L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M10 7v4l2.5 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+            </svg>
+            Directions to My Stand
+          </button>
+        )}
+
+        {/* Stand → amenity routing */}
+        {isStand && (
+          <>
+            <button
+              id="btn-nearest-wc"
+              className="action-btn action-btn--secondary action-btn--active"
+              onClick={onNearestWashroom}
+            >
+              🚻 Nearest Washroom
+            </button>
+            <button
+              id="btn-nearest-food"
+              className="action-btn action-btn--secondary action-btn--active"
+              onClick={onNearestFood}
+            >
+              🍽️ Nearest Food Stall
+            </button>
+            <button
+              id="btn-nearest-exit"
+              className="action-btn action-btn--secondary action-btn--active"
+              onClick={onNearestExit}
+            >
+              🚨 Nearest Exit
+            </button>
+          </>
+        )}
+
+        {/* Amenity → show nearest exit option */}
+        {isAmenity && selectedPOI.category !== 'exit' && (
+          <button
+            id="btn-to-exit-from-amenity"
+            className="action-btn action-btn--secondary action-btn--active"
+            onClick={onNearestExit}
+          >
+            🚨 Route to Nearest Exit
+          </button>
+        )}
+
+        {/* If nothing actionable, show disabled placeholder */}
+        {!isGate && !isStand && !isAmenity && (
+          <button className="action-btn action-btn--primary" disabled>
+            <svg viewBox="0 0 20 20" fill="none" width="15" height="15">
+              <path d="M10 2L18 10L10 18L2 10L10 2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            </svg>
+            Get Directions
+            <span className="btn-phase-badge">Phase 3</span>
+          </button>
+        )}
       </div>
     </aside>
   );

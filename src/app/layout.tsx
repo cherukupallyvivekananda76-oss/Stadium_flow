@@ -1,30 +1,28 @@
 import type { Metadata } from 'next';
-import { Inter, Outfit } from 'next/font/google';
+import { Inter, Manrope } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
-  weight: ['300', '400', '500', '600', '700', '800', '900'],
 });
 
-const outfit = Outfit({
+const manrope = Manrope({
   subsets: ['latin'],
-  variable: '--font-outfit',
+  variable: '--font-manrope',
   display: 'swap',
-  weight: ['400', '600', '700', '800'],
 });
 
 export const metadata: Metadata = {
-  title: 'StadiumFlow — Emerald Arena Fan Wayfinding',
+  title: 'StadiumFlow — Premium Stadium Experience',
   description:
-    'Digital wayfinding and fan assistance app for Emerald Arena, Mumbai. Find your gate, stand, food stalls, and washrooms with ease.',
-  keywords: ['stadium', 'wayfinding', 'cricket', 'fan', 'navigation', 'Emerald Arena', 'Mumbai'],
+    'Navigate, Order, Collect. Experience the stadium like never before. Your ultimate companion for live sports events.',
+  keywords: ['stadium', 'wayfinding', 'sports', 'fan experience', 'navigation', 'live events'],
   authors: [{ name: 'StadiumFlow' }],
   openGraph: {
-    title: 'StadiumFlow — Never Get Lost at the Stadium',
-    description: 'Smart fan assistance for Emerald Arena, Mumbai',
+    title: 'StadiumFlow — The Ultimate Stadium Companion',
+    description: 'Navigate, Order, Collect. Experience the stadium like never before.',
     type: 'website',
   },
 };
@@ -35,7 +33,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en" className={`${inter.variable} ${manrope.variable}`}>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </head>

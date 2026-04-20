@@ -3,28 +3,44 @@
 import React from 'react';
 import { POICategory } from '@/types/map';
 
+type FanView = POICategory | 'overview' | 'my-seat' | 'order-food' | 'my-ticket';
+
 interface NavItem {
-  id: POICategory | 'overview';
+  id: FanView;
   label: string;
   icon: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { id: 'overview',  label: 'Overview',    icon: '🏟️' },
-  { id: 'gate',      label: 'Gates',       icon: '🚪' },
-  { id: 'stand',     label: 'Stands',      icon: '🪑' },
-  { id: 'food',      label: 'Food Stalls', icon: '🍽️' },
-  { id: 'washroom',  label: 'Washrooms',   icon: '🚻' },
-  { id: 'exit',      label: 'Exits',       icon: '🚨' },
-  { id: 'helpdesk',  label: 'Help Desk',   icon: '💬' },
+// Clean fan-only navigation — no admin items
+const FAN_NAV_ITEMS: NavItem[] = [
+  { id: 'overview',    label: 'Stadium Map',  icon: '🗺️'  },
+  { id: 'my-seat',     label: 'My Seat',      icon: '🪑'  },
+  { id: 'order-food',  label: 'Order Food',   icon: '🍔'  },
+  { id: 'my-ticket',   label: 'My Ticket',    icon: '🎫'  },
 ];
 
 interface SidebarProps {
-  activeFilter: POICategory | 'overview';
-  onFilterChange: (filter: POICategory | 'overview') => void;
+  activeFilter: FanView;
+  onFilterChange: (filter: FanView) => void;
+  hasActiveRoute?: boolean;
+  isAdmin?: boolean; // if true, render admin nav instead
+  onAdminFilterChange?: (filter: POICategory | 'overview' | 'admin-food') => void;
+  adminFilter?: POICategory | 'overview' | 'admin-food';
 }
 
-export default function Sidebar({ activeFilter, onFilterChange }: SidebarProps) {
+const ADMIN_NAV_ITEMS = [
+  { id: 'admin-food', label: 'Food Management', icon: '🍽️' },
+  { id: 'overview',   label: 'Stadium Map',     icon: '🗺️' },
+];
+
+export default function Sidebar({
+  activeFilter,
+  onFilterChange,
+  hasActiveRoute,
+  isAdmin = false,
+  onAdminFilterChange,
+  adminFilter,
+}: SidebarProps) {
   return (
     <aside className="sidebar">
       {/* Logo */}
@@ -42,25 +58,43 @@ export default function Sidebar({ activeFilter, onFilterChange }: SidebarProps) 
         </div>
         <div>
           <p className="logo-title">StadiumFlow</p>
-          <p className="logo-sub">Emerald Arena</p>
+          <p className="logo-sub">{isAdmin ? 'Admin Console' : 'Fan Portal'}</p>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="sidebar-nav">
         <p className="sidebar-section-label">Navigation</p>
-        {NAV_ITEMS.map((item) => (
-          <button
-            key={item.id}
-            id={`nav-${item.id}`}
-            className={`sidebar-nav-item ${activeFilter === item.id ? 'active' : ''}`}
-            onClick={() => onFilterChange(item.id as POICategory | 'overview')}
-          >
-            <span className="nav-icon">{item.icon}</span>
-            <span className="nav-label">{item.label}</span>
-            {activeFilter === item.id && <span className="nav-active-dot" />}
-          </button>
-        ))}
+
+        {isAdmin ? (
+          // Admin nav
+          ADMIN_NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              id={`nav-${item.id}`}
+              className={`sidebar-nav-item ${adminFilter === item.id ? 'active' : ''}`}
+              onClick={() => onAdminFilterChange?.(item.id as POICategory | 'overview' | 'admin-food')}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span className="nav-label">{item.label}</span>
+              {adminFilter === item.id && <span className="nav-active-dot" />}
+            </button>
+          ))
+        ) : (
+          // Fan nav — clean, no admin link
+          FAN_NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              id={`nav-${item.id}`}
+              className={`sidebar-nav-item ${activeFilter === item.id ? 'active' : ''}`}
+              onClick={() => onFilterChange(item.id)}
+            >
+              <span className="nav-icon">{item.icon}</span>
+              <span className="nav-label">{item.label}</span>
+              {activeFilter === item.id && <span className="nav-active-dot" />}
+            </button>
+          ))
+        )}
       </nav>
 
       {/* Match Info */}
@@ -76,8 +110,8 @@ export default function Sidebar({ activeFilter, onFilterChange }: SidebarProps) 
 
       {/* Footer */}
       <div className="sidebar-footer">
-        <p>Phase 1 — Map Foundation</p>
-        <p>StadiumFlow v0.1</p>
+        <p>{isAdmin ? 'Admin Portal' : 'Fan App'}</p>
+        <p>StadiumFlow v0.2</p>
       </div>
     </aside>
   );
