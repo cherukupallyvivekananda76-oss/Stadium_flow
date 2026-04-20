@@ -122,7 +122,61 @@ export async function claimStallWithCode(formData: FormData) {
 
   redirect('/admin/dashboard')
 }
+// ─── ADMIN ONBOARDING ─────────────────────────────────────────
 
+export async function assignOperationalRole(formData: FormData) {
+  const supabase = await createClient()
+  
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) redirect('/admin/login')
+
+  const role = (formData.get('operational_role') as string) || 'canteen'
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ operational_role: role })
+    .eq('id', user.id)
+
+  if (error) {
+    redirect(`/admin/(protected)/onboarding/role?error=${encodeURIComponent(error.message)}`)
+  }
+
+  redirect('/admin/(protected)/onboarding/stall')
+}
+
+export async function confirmStallAssignment(
+  stallCode: string,
+  stallId: string | number,
+  stallName: string
+) {
+  try {
+    const supabase = await createClient()
+    
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) {
+      return { error: 'Not authenticated' }
+    }
+
+    const { error } = await supabase
+      .from('admin_stall_assignments')
+      .upsert(
+        { 
+          admin_id: user.id, 
+          stall_id: String(stallId),
+          stall_name: stallName
+        },
+        { onConflict: 'admin_id' }
+      )
+
+    if (error) {
+      return { error: error.message }
+    }
+
+    return { error: null }
+  } catch (err: any) {
+    return { error: err?.message || 'Failed to confirm stall assignment' }
+  }
+}
 // ─── SHARED ───────────────────────────────────────────────────────
 
 export async function logout() {

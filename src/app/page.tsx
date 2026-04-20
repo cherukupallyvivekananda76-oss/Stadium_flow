@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Stadium, Ticket, Shield, Map, Pizza, Zap } from 'lucide-react';
+import { Building2, Ticket, Shield, Map, Pizza, Zap } from 'lucide-react';
 
 export default function WelcomePage() {
   return (
@@ -15,7 +15,7 @@ export default function WelcomePage() {
         <header className="text-center mb-12 md:mb-16">
           <div className="inline-flex items-center gap-4 mb-4">
             <div className="flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-blue-500">
-              <Stadium size={40} className="text-white" />
+              <Building2 size={40} className="text-white" />
             </div>
             <h1 className="text-5xl md:text-6xl font-bold tracking-tighter" style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}>
               StadiumFlow
